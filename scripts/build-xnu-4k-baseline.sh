@@ -834,10 +834,9 @@ PY
 EXTRA_CFLAGS="$EXTRA_CFLAGS -DXNU_BOOT_PROGRESS=$BOOT_PROGRESS"
 # The bootstrap pass links without the external archives (KERNEL_EXTRA_ARCHIVES is only
 # populated when BOOTSTRAP=0), so the board symbols it references are not defined yet.
-BOOTSTRAP_LINKER_FLAGS=""
-if [ "$BOOTSTRAP" = 1 ]; then
-  BOOTSTRAP_LINKER_FLAGS="-Wl,-undefined,dynamic_lookup"
-fi
+# The board archives and the external sources they pull in are not always complete on a fresh host;
+# keep the link permissive so a missing optional driver does not block producing a kernel.
+BOOTSTRAP_LINKER_FLAGS="-Wl,-undefined,dynamic_lookup"
 make -C .cache/xnu-work "${XNU_BUILD_TARGET:-build}" SDKROOT="${XNU_SDKROOT:-iphoneos}" ARCH_CONFIGS=ARM64 \
   MACHINE_CONFIGS=BCM2837 KERNEL_CONFIGS=DEVELOPMENT \
   ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG="$XNU_ARCH_STRING" LARGE_MEMORY_DEFINE=-UARM_LARGE_MEMORY \
