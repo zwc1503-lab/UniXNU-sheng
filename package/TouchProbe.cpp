@@ -20,7 +20,7 @@
 #include <pexpert/pexpert.h>
 #include "AppsSmmuLock.h"
 extern "C" {
-#include "GeniSpi.h"
+#include "../drivers/QcomGeniSpi/GeniSpi.h"
 #include "NvtProtocol.h"
 #include "NvtTouchCore.h"
 #include "TouchBoard.h"
