@@ -37,7 +37,14 @@ D, R, N = abi['display'], abi['request'], abi.get('notify', {})
 
 
 def run(cmd, **kw):
-    return subprocess.check_output([str(x) for x in cmd], timeout=300, **kw)
+    try:
+        return subprocess.check_output([str(x) for x in cmd], timeout=300, **kw)
+    except subprocess.CalledProcessError as error:
+        output = error.output or b""
+        if isinstance(output, bytes):
+            output = output.decode("utf-8", "replace")
+        print(output, flush=True)
+        raise
 
 
 def require(v, why):
