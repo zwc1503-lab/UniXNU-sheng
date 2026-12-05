@@ -152,9 +152,6 @@ def main():
             (device / 'drivers/ShengNovatekTouch/NvtTouchCore.c', []),
             (firmware_source, [])],
     }
-    # SKIP_HID_COMPONENT: HIDDriverKit headers need iig, unavailable on this host
-    components.pop('ShengInputTransport', None)
-    components.pop('ShengHidInput', None)
     generation = None
     if args.with_storage_family:
         generated = out / 'storage-generated'
