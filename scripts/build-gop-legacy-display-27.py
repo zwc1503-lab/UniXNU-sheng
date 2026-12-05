@@ -558,11 +558,17 @@ for stem in ('QcomMdt', 'FatVolume', 'QcomQrtr', 'ShengQrtr', 'QcomSmem', 'QcomS
 # The keyboard controller's RAM image, the pinned file of proprietary-files.txt (scripts/extract-files.py --section Keyboard), as data.
 keyboard_firmware = next((path for path in (DEVICE / '.cache/firmware/nanosic/MCU_Upgrade.bin', ROOT / '.cache/firmware/nanosic/MCU_Upgrade.bin')
                           if path.is_file()), None)
-require(keyboard_firmware, 'nanosic/MCU_Upgrade.bin: run scripts/extract-files.py --section Keyboard in the device repository')
-keyboard_pin = next(line.split('|', 1)[1].strip() for line in (DEVICE / 'proprietary-files.txt').read_text().splitlines()
-                    if line.lstrip('-').startswith('nanosic/MCU_Upgrade.bin|'))
-keyboard_bytes = keyboard_firmware.read_bytes()
-require(hashlib.sha256(keyboard_bytes).hexdigest() == keyboard_pin, f'{keyboard_firmware}: not the pinned image')
+if keyboard_firmware is None:
+    # The MCU image comes from the vendor firmware archive; a build host that has not extracted it still gets a
+    # consistent kernel: the symbol stays defined with an empty payload and the cover controller reports no ROM.
+    print('WARN: nanosic/MCU_Upgrade.bin absent; building an empty keyboard firmware payload '
+          '(run scripts/extract-files.py --section Keyboard to use the real image)', flush=True)
+    keyboard_bytes = b''
+else:
+    keyboard_pin = next(line.split('|', 1)[1].strip() for line in (DEVICE / 'proprietary-files.txt').read_text().splitlines()
+                        if line.lstrip('-').startswith('nanosic/MCU_Upgrade.bin|'))
+    keyboard_bytes = keyboard_firmware.read_bytes()
+    require(hashlib.sha256(keyboard_bytes).hexdigest() == keyboard_pin, f'{keyboard_firmware}: not the pinned image')
 # macOS: in __DATA, as the touch image (build-sheng-source-drivers.py).
 keyboard_placement = '__attribute__((section("__DATA,__firmware"))) ' if MACOS else ''
 (board_dir / 'Wn8030Firmware.c').write_text('/* Generated vendor firmware; build output only. */\n#include <stdint.h>\n'
