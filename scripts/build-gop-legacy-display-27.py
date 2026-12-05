@@ -935,7 +935,8 @@ sources += [KITS / name for name in ('KeyboardCover.cpp', 'KeyboardProbe.cpp', '
 if MACOS:
     sources += [ROOT / 'drivers/SoftwareAES/NativeAES.cpp', ROOT / 'drivers/SoftwareAES/OriginalAESABI.h',
                 KITS / 'SoftwareAesProbe.cpp', Path(__file__).resolve().with_name(f'software-aes-{BUILD}.json')]
-sources += [keyboard_firmware]
+if keyboard_firmware is not None:
+    sources += [keyboard_firmware]
 sources += [USB / 'QcomDwc3.cpp', USB / 'QcomEusb2Phy.h', USB / 'QcomQmpUsb3.h', USB / 'QcomUcsi.h', ROOT / f'scripts/usb-xdci-{BUILD}.json', ROOT / f'scripts/usb-xhci-{BUILD}.json']
 
 
