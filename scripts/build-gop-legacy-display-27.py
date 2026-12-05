@@ -580,10 +580,19 @@ board_objects.append(board_dir / 'Wn8030Firmware.o')
 # The audio DSP's firmware file reader goes through the VFS: BSD flags.
 compile_c(KITS / 'AdspFirmware.c', board_dir / 'AdspFirmware.o', 'bsd/DEVELOPMENT/kern_exec.o.json')
 board_objects.append(board_dir / 'AdspFirmware.o')
-board_objects += [Path(line.split(' ', 1)[1]) for line in run(['python3', ROOT / 'scripts/build-ath12k-wifi.py', WIFI, board_dir / 'ath12k-wifi'],
-                                                                    text=True).splitlines() if line.startswith('OBJ ')]
-board_objects += [Path(line.split(' ', 1)[1]) for line in run(['python3', ROOT / 'scripts/build-qca-bluetooth.py', BLUETOOTH,
-    board_dir / 'qca-bluetooth', '--tree', ROOT], text=True).splitlines() if line.startswith('OBJ ')]
+def _optional_objects(label, command):
+    """Vendor radio sources are fetched from third-party mirrors; a host that cannot pin them keeps a kernel
+    without that radio instead of failing the whole package."""
+    try:
+        output = run(command, text=True)
+    except (subprocess.CalledProcessError, OSError) as error:
+        print(f'WARN: {label} sources unavailable ({error.__class__.__name__}); building without it', flush=True)
+        return []
+    return [Path(line.split(' ', 1)[1]) for line in output.splitlines() if line.startswith('OBJ ')]
+
+board_objects += _optional_objects('ath12k wifi', ['python3', ROOT / 'scripts/build-ath12k-wifi.py', WIFI, board_dir / 'ath12k-wifi'])
+board_objects += _optional_objects('qca bluetooth', ['python3', ROOT / 'scripts/build-qca-bluetooth.py', BLUETOOTH,
+    board_dir / 'qca-bluetooth', '--tree', ROOT])
 input_objects += board_objects
 # USB device mode: the native SM8550 subclass of the original AppleUSBXDCI of this fileset.
 usb_abi = json.loads(Path(__file__).resolve().with_name(f'usb-xdci-{BUILD}.json').read_text())
