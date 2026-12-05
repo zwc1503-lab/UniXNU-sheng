@@ -594,6 +594,9 @@ def _optional_objects(label, command):
 board_objects += _optional_objects('ath12k wifi', ['python3', ROOT / 'scripts/build-ath12k-wifi.py', WIFI, board_dir / 'ath12k-wifi'])
 board_objects += _optional_objects('qca bluetooth', ['python3', ROOT / 'scripts/build-qca-bluetooth.py', BLUETOOTH,
     board_dir / 'qca-bluetooth', '--tree', ROOT])
+# Weak definitions for optional probes whose sources may be unavailable on this host.
+compile_c(KITS / 'LinkStubs.c', board_dir / 'LinkStubs.o')
+board_objects.append(board_dir / 'LinkStubs.o')
 input_objects += board_objects
 # USB device mode: the native SM8550 subclass of the original AppleUSBXDCI of this fileset.
 usb_abi = json.loads(Path(__file__).resolve().with_name(f'usb-xdci-{BUILD}.json').read_text())
