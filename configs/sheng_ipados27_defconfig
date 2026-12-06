@@ -1,5 +1,8 @@
 CONFIG_XNU_BUILD_ARCHIVES=y
 CONFIG_XNU_CRYPTO_BOOTSTRAP="source"
+# Build corecrypto 14 from source and link the board archives: this is the switch that fills
+# KERNEL_EXTRA_ARCHIVES in build-xnu-4k-baseline.sh, so without it no archive reaches the kernel link.
+CONFIG_XNU_SOURCE_CORECRYPTO14=y
 CONFIG_XNU_DT_PANIC_REGION=y
 CONFIG_XNU_ARMVIRT_PLATFORM=n
 CONFIG_XNU_EXTRA_LD_ARCHIVES="-Wl,-force_load,{tree}/build/sheng-source-storage/libShengSourceStorage.a"
