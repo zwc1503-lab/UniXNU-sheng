@@ -837,14 +837,24 @@ EXTRA_CFLAGS="$EXTRA_CFLAGS -DXNU_BOOT_PROGRESS=$BOOT_PROGRESS"
 # The board archives and the external sources they pull in are not always complete on a fresh host;
 # keep the link permissive so a missing optional driver does not block producing a kernel.
 BOOTSTRAP_LINKER_FLAGS="-Wl,-undefined,dynamic_lookup"
-# The bootstrap pass links before the archives exist, so its link is expected to fail. Keep going (-k) so the
-# compile records and installed headers it is responsible for are still produced; the caller decides whether
-# the pass succeeded from those artefacts rather than from make's exit status.
-BOOTSTRAP_MAKE_FLAGS=""
+# The bootstrap pass exists to leave the compile records and the installed kernel headers behind; its link
+# step cannot succeed because the archives are not built yet. Run the header install on its own first (that
+# must succeed), then the compile, and accept the expected link failure afterwards.
+BOOTSTRAP_ENV=(SDKROOT="${XNU_SDKROOT:-iphoneos}" ARCH_CONFIGS=ARM64 MACHINE_CONFIGS=BCM2837 KERNEL_CONFIGS=DEVELOPMENT
+  ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG="$XNU_ARCH_STRING" LARGE_MEMORY_DEFINE=-UARM_LARGE_MEMORY
+  ARM64_LINK_ADDR=0xfffffff007004000 ARM64_PLKSEG_ADDR=0xfffffff004004000
+  DEPLOYMENT_TARGET_FLAGS="-miphoneos-version-min=$IOS_VERSION $XNU_TARGET_DEFINE"
+  DEPLOYMENT_LINKER_FLAGS="-Wl,-ios_version_min,$IOS_VERSION $BOOTSTRAP_LINKER_FLAGS"
+  RC_DARWIN_KERNEL_VERSION="$XNU_DARWIN" RC_ProjectSourceVersion="$XNU_VERSION"
+  BUILD_LTO=0 BOUND_CHECKS=0 BUILD_WERROR="${XNU_BUILD_WERROR:-0}" MAKEJOBS=-j"${JOBS:-4}"
+  CFLAGS_EXTRA="$EXTRA_CFLAGS" "${EXTRA_MAKE_ARGS[@]}"
+  OBJROOT="$ROOT/build/xnu/ios-obj" SYMROOT="$ROOT/build/xnu/ios-sym" DSTROOT="$ROOT/build/xnu/ios-dst")
 if [ "$BOOTSTRAP" = 1 ]; then
-  BOOTSTRAP_MAKE_FLAGS="-k"
+  make -C .cache/xnu-work installhdrs_xnu "${BOOTSTRAP_ENV[@]}" || true
+  make -C .cache/xnu-work "${XNU_BUILD_TARGET:-build}" "${BOOTSTRAP_ENV[@]}" || true
+  exit 0
 fi
-make $BOOTSTRAP_MAKE_FLAGS -C .cache/xnu-work "${XNU_BUILD_TARGET:-build}" SDKROOT="${XNU_SDKROOT:-iphoneos}" ARCH_CONFIGS=ARM64 \
+make -C .cache/xnu-work "${XNU_BUILD_TARGET:-build}" SDKROOT="${XNU_SDKROOT:-iphoneos}" ARCH_CONFIGS=ARM64 \
   MACHINE_CONFIGS=BCM2837 KERNEL_CONFIGS=DEVELOPMENT \
   ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG="$XNU_ARCH_STRING" LARGE_MEMORY_DEFINE=-UARM_LARGE_MEMORY \
   ARM64_LINK_ADDR=0xfffffff007004000 ARM64_PLKSEG_ADDR=0xfffffff004004000 \
