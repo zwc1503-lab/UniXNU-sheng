@@ -2,10 +2,10 @@
 // Stubs for the weak-imported board symbols that no component in this build defines.
 //
 // A weak import with no definition leaves an entry in the image chained-fixup imports table, and
-// XnuPrelink rejects any kernel that carries imports. Symbols that a component does define are
-// deliberately absent here: defining them again collides with the archive (ld: duplicate symbol).
-// These are strong definitions for the same reason - a weak definition still records a weak
-// binding, which counts as an import.
+// XnuPrelink rejects any kernel that carries imports. Symbols a component does define are absent
+// here on purpose: defining them again collides with the archive (ld: duplicate symbol). The
+// definitions are strong for the same reason - a weak definition still records a weak binding,
+// which counts as an import.
 
 #define LINKSTUB(name) __attribute__((used)) unsigned long long name
 
@@ -139,14 +139,6 @@ LINKSTUB(sheng_prof_cpu);
 LINKSTUB(sheng_prof_ring);
 LINKSTUB(sheng_sb_wait_tid);
 LINKSTUB(sheng_sigp_recovered);
-LINKSTUB(sheng_ethernet_probe);
-LINKSTUB(sheng_wifi_probe);
-LINKSTUB(sheng_software_aes_probe);
-LINKSTUB(sheng_wcn_power_get);
-LINKSTUB(sheng_wcn_power_put);
-LINKSTUB(sheng_wcn_power_owners);
-LINKSTUB(iokit_physical_descriptor_close_notify);
-LINKSTUB(ml_static_mfree_prepare);
 
 // --- function hooks referenced as plain externs ---
 
