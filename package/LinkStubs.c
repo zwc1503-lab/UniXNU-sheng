@@ -3,12 +3,11 @@
 // sources reference. An unresolved weak import still lands in the image chained-fixup
 // imports table, which XnuPrelink rejects ("Chained fixup imports are not supported"),
 // so every one is defined here. All definitions are weak: a component that ships the real
-// implementation overrides them.
-#include <stdint.h>
-#include <stddef.h>
+// implementation overrides them. No libc headers are included: the kernel build defines its own
+// integer typedefs, and including <stdint.h> here collides with them.
 
 /* 421 symbols */
-#define LINKSTUB(name) __attribute__((weak, used)) uint64_t name
+#define LINKSTUB(name) __attribute__((weak, used)) unsigned long long name
 
 LINKSTUB(armcpu_ipi_interrupts);
 LINKSTUB(armcpu_sleep_stats);
@@ -47,7 +46,6 @@ LINKSTUB(cs_native4k_ready_blobs);
 LINKSTUB(cs_text_fixup_applied);
 LINKSTUB(cs_text_fixup_parsed);
 LINKSTUB(debug_buf_base);
-LINKSTUB(int32_t);
 LINKSTUB(iris_media_stats)[14];
 LINKSTUB(kernel_debugger_entry_count);
 LINKSTUB(max_mem);
@@ -422,8 +420,6 @@ LINKSTUB(sheng_sb_wait_tid);
 LINKSTUB(sheng_sigp_recovered);
 LINKSTUB(sheng_sleep_stats)[8];
 LINKSTUB(sheng_software_aes_state);
-LINKSTUB(uint32_t);
-LINKSTUB(uint64_t);
 LINKSTUB(vm_page_active_count);
 LINKSTUB(vm_page_wire_count);
 LINKSTUB(vt_host_error_value);
