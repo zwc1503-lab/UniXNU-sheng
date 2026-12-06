@@ -427,3 +427,56 @@ LINKSTUB(vt_host_sessions);
 LINKSTUB(vt_host_trace)[64][112];
 LINKSTUB(vt_host_trace_count);
 LINKSTUB(vt_paravirt_stage);
+
+// --- function hooks referenced as plain externs by the board sources ---
+
+__attribute__((weak)) int sheng_ethernet_probe(unsigned int *a, unsigned int *b, unsigned int *c)
+{
+	(void)a; (void)b; (void)c;
+	return 0;
+}
+
+__attribute__((weak)) int sheng_wifi_probe(unsigned int *a, unsigned int *b, unsigned int *c)
+{
+	(void)a; (void)b; (void)c;
+	return 0;
+}
+
+__attribute__((weak)) int sheng_software_aes_probe(void)
+{
+	return 0;
+}
+
+__attribute__((weak)) int sheng_wcn_power_get(unsigned int owner)
+{
+	(void)owner;
+	return 0;
+}
+
+__attribute__((weak)) int sheng_wcn_power_put(unsigned int owner)
+{
+	(void)owner;
+	return 0;
+}
+
+__attribute__((weak)) int sheng_wcn_power_owners(void)
+{
+	return 0;
+}
+
+__attribute__((weak)) unsigned long long native_legacy_swap_validation_observed(void)
+{
+	return 0;
+}
+
+__attribute__((weak)) int iokit_physical_descriptor_close_notify(void *descriptor)
+{
+	(void)descriptor;
+	return 0;
+}
+
+__attribute__((weak)) int ml_static_mfree_prepare(void *address, unsigned long long size)
+{
+	(void)address; (void)size;
+	return 0;
+}
