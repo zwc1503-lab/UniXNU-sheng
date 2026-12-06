@@ -871,7 +871,11 @@ make -C .cache/xnu-work "${XNU_BUILD_TARGET:-build}" SDKROOT="${XNU_SDKROOT:-iph
 KERNEL_IMAGE="$ROOT/build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837.unstripped.noctf"
 if [ -f "$KERNEL_IMAGE" ]; then
   echo "== chained fixups: imports of the produced kernel"
-  (dyld_info -fixups "$KERNEL_IMAGE" 2>&1 || llvm-objdump --macho --chained-fixups "$KERNEL_IMAGE" 2>&1) | head -80
+  REPORT=$ROOT/build/xnu/chained-fixups.txt
+  { dyld_info -fixups "$KERNEL_IMAGE" 2>&1 || llvm-objdump --macho --chained-fixups "$KERNEL_IMAGE" 2>&1 || true; } > "$REPORT"
+  # Only the imports matter: the trailing page_start table is noise and very long.
+  sed -n "/[Ii]mports/,$ p" "$REPORT" | head -60 || true
+  echo "== import count: $(grep -ci "^ *0x.*_\|import" "$REPORT" || true)"
   echo "== end of imports report"
 fi
 if [ "${XNU_SOURCE_CORECRYPTO14:-0}" = 1 ] && [ "$CRYPTO_BOOTSTRAP_MODE" = source ]; then
