@@ -146,3 +146,17 @@ __attribute__((weak)) uint64_t cs_native4k_digest_cpu[2];
 __attribute__((weak)) uint64_t cs_native4k_digest_bytes[2];
 __attribute__((weak)) uint64_t cs_native4k_chunk_ticks;
 __attribute__((weak)) uint64_t cs_native4k_record_ticks;
+
+// --- plain extern hooks the Adreno pool and the RAM block drivers call ---
+
+__attribute__((weak)) int iokit_physical_descriptor_close_notify(void *descriptor)
+{
+	(void)descriptor;
+	return 0;
+}
+
+__attribute__((weak)) int ml_static_mfree_prepare(void *address, uint64_t size)
+{
+	(void)address; (void)size;
+	return 0;
+}
