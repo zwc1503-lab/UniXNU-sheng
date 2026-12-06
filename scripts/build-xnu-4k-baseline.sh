@@ -834,9 +834,11 @@ PY
 EXTRA_CFLAGS="$EXTRA_CFLAGS -DXNU_BOOT_PROGRESS=$BOOT_PROGRESS"
 # The bootstrap pass links without the external archives (KERNEL_EXTRA_ARCHIVES is only
 # populated when BOOTSTRAP=0), so the board symbols it references are not defined yet.
-# The board archives and the external sources they pull in are not always complete on a fresh host;
-# keep the link permissive so a missing optional driver does not block producing a kernel.
-BOOTSTRAP_LINKER_FLAGS="-Wl,-undefined,dynamic_lookup"
+# The kernel is a static executable: every symbol must be defined. Allowing undefined symbols here
+# makes ld record chained-fixup *imports*, which the XnuPrelink matcher rejects outright
+# ("Chained fixup imports are not supported"). Missing optional drivers are covered by the weak
+# definitions in package/LinkStubs.c instead.
+BOOTSTRAP_LINKER_FLAGS=""
 # The bootstrap pass exists to leave the compile records and the installed kernel headers behind; its link
 # step cannot succeed because the archives are not built yet. Run the header install on its own first (that
 # must succeed), then the compile, and accept the expected link failure afterwards.
