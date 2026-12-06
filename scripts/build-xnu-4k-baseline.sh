@@ -850,7 +850,7 @@ BOOTSTRAP_ENV=(SDKROOT="${XNU_SDKROOT:-iphoneos}" ARCH_CONFIGS=ARM64 MACHINE_CON
   CFLAGS_EXTRA="$EXTRA_CFLAGS" "${EXTRA_MAKE_ARGS[@]}"
   OBJROOT="$ROOT/build/xnu/ios-obj" SYMROOT="$ROOT/build/xnu/ios-sym" DSTROOT="$ROOT/build/xnu/ios-dst")
 if [ "$BOOTSTRAP" = 1 ]; then
-  make -C .cache/xnu-work installhdrs_xnu "${BOOTSTRAP_ENV[@]}" || true
+  make -C .cache/xnu-work installhdrs "${BOOTSTRAP_ENV[@]}" || true
   make -C .cache/xnu-work "${XNU_BUILD_TARGET:-build}" "${BOOTSTRAP_ENV[@]}" || true
   exit 0
 fi
