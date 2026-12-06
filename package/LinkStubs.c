@@ -8,6 +8,14 @@
 /* 421 symbols */
 #define LINKSTUB(name) __attribute__((weak, used)) unsigned long long name
 
+// Multi-variable extern declarations the generator pattern misses.
+LINKSTUB(cs_native4k_chunk_ticks);
+LINKSTUB(cs_native4k_record_ticks);
+LINKSTUB(cs_native4k_digest_cpu)[2];
+LINKSTUB(cs_native4k_digest_bytes)[2];
+LINKSTUB(native_legacy_last_display_wait);
+LINKSTUB(native_legacy_request_layout);
+
 LINKSTUB(armcpu_ipi_interrupts);
 LINKSTUB(armcpu_sleep_stats);
 LINKSTUB(armcpu_timer_interrupts);
