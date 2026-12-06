@@ -7,7 +7,7 @@
 // integer typedefs, and including <stdint.h> here collides with them.
 
 /* 421 symbols */
-#define LINKSTUB(name) __attribute__((weak, used)) unsigned long long name
+#define LINKSTUB(name) __attribute__((used)) unsigned long long name
 
 LINKSTUB(armcpu_ipi_interrupts);
 LINKSTUB(armcpu_sleep_stats);
@@ -430,52 +430,52 @@ LINKSTUB(vt_paravirt_stage);
 
 // --- function hooks referenced as plain externs by the board sources ---
 
-__attribute__((weak)) int sheng_ethernet_probe(unsigned int *a, unsigned int *b, unsigned int *c)
+__attribute__((used)) int sheng_ethernet_probe(unsigned int *a, unsigned int *b, unsigned int *c)
 {
 	(void)a; (void)b; (void)c;
 	return 0;
 }
 
-__attribute__((weak)) int sheng_wifi_probe(unsigned int *a, unsigned int *b, unsigned int *c)
+__attribute__((used)) int sheng_wifi_probe(unsigned int *a, unsigned int *b, unsigned int *c)
 {
 	(void)a; (void)b; (void)c;
 	return 0;
 }
 
-__attribute__((weak)) int sheng_software_aes_probe(void)
+__attribute__((used)) int sheng_software_aes_probe(void)
 {
 	return 0;
 }
 
-__attribute__((weak)) int sheng_wcn_power_get(unsigned int owner)
-{
-	(void)owner;
-	return 0;
-}
-
-__attribute__((weak)) int sheng_wcn_power_put(unsigned int owner)
+__attribute__((used)) int sheng_wcn_power_get(unsigned int owner)
 {
 	(void)owner;
 	return 0;
 }
 
-__attribute__((weak)) int sheng_wcn_power_owners(void)
+__attribute__((used)) int sheng_wcn_power_put(unsigned int owner)
+{
+	(void)owner;
+	return 0;
+}
+
+__attribute__((used)) int sheng_wcn_power_owners(void)
 {
 	return 0;
 }
 
-__attribute__((weak)) unsigned long long native_legacy_swap_validation_observed(void)
+__attribute__((used)) unsigned long long native_legacy_swap_validation_observed(void)
 {
 	return 0;
 }
 
-__attribute__((weak)) int iokit_physical_descriptor_close_notify(void *descriptor)
+__attribute__((used)) int iokit_physical_descriptor_close_notify(void *descriptor)
 {
 	(void)descriptor;
 	return 0;
 }
 
-__attribute__((weak)) int ml_static_mfree_prepare(void *address, unsigned long long size)
+__attribute__((used)) int ml_static_mfree_prepare(void *address, unsigned long long size)
 {
 	(void)address; (void)size;
 	return 0;
@@ -483,10 +483,10 @@ __attribute__((weak)) int ml_static_mfree_prepare(void *address, unsigned long l
 
 // --- counters declared with multi-variable extern statements, which the generator's pattern misses ---
 
-__attribute__((weak)) unsigned long long cs_native4k_chunk_ticks;
-__attribute__((weak)) unsigned long long cs_native4k_record_ticks;
-__attribute__((weak)) unsigned long long cs_native4k_digest_wall[2];
-__attribute__((weak)) unsigned long long cs_native4k_digest_cpu[2];
-__attribute__((weak)) unsigned long long cs_native4k_digest_bytes[2];
-__attribute__((weak)) unsigned long long native_legacy_last_display_wait;
-__attribute__((weak)) unsigned long long native_legacy_request_layout;
+__attribute__((used)) unsigned long long cs_native4k_chunk_ticks;
+__attribute__((used)) unsigned long long cs_native4k_record_ticks;
+__attribute__((used)) unsigned long long cs_native4k_digest_wall[2];
+__attribute__((used)) unsigned long long cs_native4k_digest_cpu[2];
+__attribute__((used)) unsigned long long cs_native4k_digest_bytes[2];
+__attribute__((used)) unsigned long long native_legacy_last_display_wait;
+__attribute__((used)) unsigned long long native_legacy_request_layout;
