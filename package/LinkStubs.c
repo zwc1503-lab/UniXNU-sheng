@@ -43,3 +43,25 @@ __attribute__((weak)) int sheng_wcn_power_owners(void)
 {
 	return 0;
 }
+
+// Diagnostic counters and hooks referenced by the boot diag / GPU power / legacy display probes.
+// The macOS-profile SoftwareAES component and the vendor radio probes that would define them are not
+// part of this build, so they resolve here and simply report nothing.
+__attribute__((weak)) uint64_t native_aes_fairplay_key_uses;
+__attribute__((weak)) uint64_t native_aes_nonce_key_uses;
+__attribute__((weak)) uint64_t native_aes_registered;
+__attribute__((weak)) uint64_t native_aes_unsupported_key;
+__attribute__((weak)) uint64_t native_aes_last_unsupported_selector;
+__attribute__((weak)) uint64_t native_legacy_last_display_wait;
+__attribute__((weak)) uint64_t native_legacy_request_layout;
+__attribute__((weak)) uint64_t native_vmm_hide_hits;
+
+__attribute__((weak)) int iokit_physical_descriptor_close_notify(void)
+{
+	return 0;
+}
+
+__attribute__((weak)) int ml_static_mfree_prepare(void)
+{
+	return 0;
+}
