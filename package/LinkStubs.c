@@ -9,6 +9,14 @@
 
 #define LINKSTUB(name) __attribute__((used)) unsigned long long name
 
+// Counters declared with multi-variable extern statements; the source scan missed them.
+LINKSTUB(cs_native4k_chunk_ticks);
+LINKSTUB(cs_native4k_record_ticks);
+LINKSTUB(cs_native4k_digest_cpu)[2];
+LINKSTUB(cs_native4k_digest_bytes)[2];
+LINKSTUB(native_legacy_last_display_wait);
+LINKSTUB(native_legacy_request_layout);
+
 LINKSTUB(armcpu_timer_interrupts);
 LINKSTUB(boot_process_attempts);
 LINKSTUB(cs_native4k_chunks_made);
