@@ -480,3 +480,13 @@ __attribute__((weak)) int ml_static_mfree_prepare(void *address, unsigned long l
 	(void)address; (void)size;
 	return 0;
 }
+
+// --- counters declared with multi-variable extern statements, which the generator's pattern misses ---
+
+__attribute__((weak)) unsigned long long cs_native4k_chunk_ticks;
+__attribute__((weak)) unsigned long long cs_native4k_record_ticks;
+__attribute__((weak)) unsigned long long cs_native4k_digest_wall[2];
+__attribute__((weak)) unsigned long long cs_native4k_digest_cpu[2];
+__attribute__((weak)) unsigned long long cs_native4k_digest_bytes[2];
+__attribute__((weak)) unsigned long long native_legacy_last_display_wait;
+__attribute__((weak)) unsigned long long native_legacy_request_layout;
