@@ -65,3 +65,12 @@ __attribute__((weak)) int ml_static_mfree_prepare(void)
 {
 	return 0;
 }
+
+// Code-signing 4K hash-cache timers read by the boot log. BootLog.c declares them weak_import, but a
+// static kernel link still needs a definition, so they live here when the component that fills them is
+// not part of the build.
+uint64_t cs_native4k_digest_wall[2];
+uint64_t cs_native4k_digest_cpu[2];
+uint64_t cs_native4k_digest_bytes[2];
+uint64_t cs_native4k_chunk_ticks;
+uint64_t cs_native4k_record_ticks;
