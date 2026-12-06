@@ -14,4 +14,6 @@ print(package['unixnu'])
 PY
 )
 case "$UNIXNU" in /*) ROOT=$UNIXNU ;; *) ROOT=$(cd "$DEVICE/$UNIXNU" && pwd) ;; esac
-exec python3 "$ROOT/unixnu" release -D "$DEVICE" "$@"
+# Bring-up: skip the kernelcache prelink so the image can be produced without matching the
+# original kext bindings. Remove this flag once the kernel link is clean enough to prelink.
+exec python3 "$ROOT/unixnu" release -D "$DEVICE" "$@" --skip-prelink
