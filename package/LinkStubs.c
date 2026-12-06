@@ -351,7 +351,7 @@ LINKSTUB(native_staged_union_status);
 LINKSTUB(native_swipe_stats)[16];
 LINKSTUB(native_thermal_info)[9];
 LINKSTUB(native_thermal_lmh)[3][8];
-LINKSTUB(native_thermal_now)[THERMAL_GROUPS];
+LINKSTUB(native_thermal_now)[16];
 LINKSTUB(native_thermal_over)[3];
 LINKSTUB(native_touch_cost)[9];
 LINKSTUB(native_touch_doze)[4];
