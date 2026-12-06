@@ -856,7 +856,12 @@ if [ "$BOOTSTRAP" = 1 ]; then
   make -C .cache/xnu-work "${XNU_BUILD_TARGET:-build}" "${BOOTSTRAP_ENV[@]}" || true
   exit 0
 fi
+# Capture the link output so failures can be reported where they are readable: this script's own
+# stdout/stderr are redirected into kernel.log by the caller, which the job log never shows.
+LINK_LOG="$ROOT/build/xnu/link-report.txt"
+: > "$LINK_LOG"
 make -C .cache/xnu-work "${XNU_BUILD_TARGET:-build}" SDKROOT="${XNU_SDKROOT:-iphoneos}" ARCH_CONFIGS=ARM64 \
+  > >(tee "$LINK_LOG") 2>&1 \
   MACHINE_CONFIGS=BCM2837 KERNEL_CONFIGS=DEVELOPMENT \
   ARCH_STRING_FOR_CURRENT_MACHINE_CONFIG="$XNU_ARCH_STRING" LARGE_MEMORY_DEFINE=-UARM_LARGE_MEMORY \
   ARM64_LINK_ADDR=0xfffffff007004000 ARM64_PLKSEG_ADDR=0xfffffff004004000 \
@@ -876,6 +881,11 @@ if [ -f "$KERNEL_IMAGE" ]; then
   # stderr, not stdout: this script's stdout goes to kernel.log, which the job log does not show.
   sed -n "/[Ii]mports/,$ p" "$REPORT" | head -60 >&2 || true
   echo "== end of imports report" >&2
+fi
+if [ -s "$LINK_LOG" ] && grep -qE "duplicate symbol|Undefined symbols" "$LINK_LOG"; then
+  echo "== link failure report" >&2
+  { echo "## link failure"; grep -E "duplicate symbol|\"_?[A-Za-z0-9_]+\", referenced from" "$LINK_LOG" | sort -u | head -500; } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+  grep -cE "duplicate symbol" "$LINK_LOG" >&2 || true
 fi
 if [ "${XNU_SOURCE_CORECRYPTO14:-0}" = 1 ] && [ "$CRYPTO_BOOTSTRAP_MODE" = source ]; then
   python3 scripts/seal-source-crypto-kernel.py \
