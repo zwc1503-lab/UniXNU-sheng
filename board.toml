@@ -99,6 +99,15 @@ CI_ENABLE_METAL_GPU = "0"
 ["bootimg"."image"]
 ramdisk_compression = "uefi-chunks"
 ramdisk_max_bytes = 199229440
+# Load addresses and page size must match what this vendor ABL expects for an ARM64 kernel.
+# Left unset, mkbootimg falls back to kernel_offset 0x8000 / pagesize 4096, which the ABL
+# loads at an invalid address and then bounces straight back to fastboot (black screen).
+base = "0x10000000"
+kernel_offset = "0x0"
+ramdisk_offset = "0x0"
+tags_offset = "0x0"
+pagesize = 2048
+header_version = 1
 
 
 ["device_tree"]
